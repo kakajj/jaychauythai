@@ -1,4 +1,4 @@
-# เจช่วยหวาน 60/40 — v1.1.1
+# เจช่วยหวาน 60/40 — v1.2.0
 Static PWA, no dependencies. Money stored as integer satang. Monthly quota is the payer's subsidy, not purchase total. No carryover. Existing transactions retain their actual split; edits to amount or month recompute only that entry against available quota, not other entries. Settings change current month and defaults for future unconfigured months. Historical months with saved config remain unchanged. Local single-device data, no sync or real money transfer.
 
 ## Deploy
@@ -19,3 +19,6 @@ Three theme-specific icons and manifests. All manifests resolve to the same app 
 
 ### v1.1.1 Mobile UI hotfix
 Explicit 16px editor input text, no automatic text field focus, constrained date input width, and visual viewport-aware bottom sheet. Pinch zoom remains enabled for accessibility.
+
+## v1.2.0 Christmas & UX
+Four themes, Christmas icon and manifest, optional CSS snow (disabled for reduced motion, hidden tabs, and dialogs), refreshed wallet, navigation, and theme selector. Existing database and money logic unchanged. Backup accepts all four themes; older versions cannot restore backups containing Christmas until updated. Snow preference is device-local. No Firebase.
