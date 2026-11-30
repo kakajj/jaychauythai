@@ -1,3 +1,7 @@
+# v2.1.0 — History & Minimal Christmas
+
+Upgrade: back up cloud data, replace files in existing repository, commit/push. Do not republish rules (included copy is the v2.0.0 hotfix). No cloud schema changes. History search/filter is local. Decorations and sparkle settings are per-device.
+
 # เจช่วยหวาน 60/40 — v2.0.0 UAT candidate
 
 ## ก่อนเริ่ม
