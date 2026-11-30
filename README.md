@@ -1,24 +1,20 @@
-# เจช่วยหวาน 60/40 — v1.2.0
-Static PWA, no dependencies. Money stored as integer satang. Monthly quota is the payer's subsidy, not purchase total. No carryover. Existing transactions retain their actual split; edits to amount or month recompute only that entry against available quota, not other entries. Settings change current month and defaults for future unconfigured months. Historical months with saved config remain unchanged. Local single-device data, no sync or real money transfer.
+# เจช่วยหวาน 60/40 — v2.0.0 UAT candidate
 
-## Deploy
-Extract ZIP, upload contents (index.html at repository root), GitHub Settings > Pages > Deploy from a branch > main / root. Open HTTPS URL once online, then install via browser menu (iOS Safari Share > Add to Home Screen). For local test run `python3 -m http.server 8000` in this directory, open http://localhost:8000; do not open index.html via file://.
+## ก่อนเริ่ม
+1. ให้หวาน Export JSON จาก v1.2.0 และเก็บไฟล์ไว้อย่างน้อยสองชุด ห้ามล้าง site data หรือ IndexedDB เดิม
+2. ทดสอบบน repository/URL แยกก่อน (อย่า deploy ทับ production จนผ่าน UAT). ใช้ข้อมูลจำลองใน Firebase project แยกหากต้องการทดลอง migration โดยไม่สร้างกระเป๋าจริง; config ใน build นี้ชี้ไป project จริง jay-chuay-wan. ไม่ควรทดลอง migration ด้วยข้อมูลปลอมใน project จริง เนื่องจากเป็น one-time import.
+3. Firebase Console > Firestore > Rules: วาง firestore.rules แล้ว Publish (คง playground เดิม). ตรวจสอบ Rules Playground / emulator ก่อนใช้ข้อมูลจริง. ห้ามเปิด test mode.
+4. Deploy ไฟล์ทั้งหมดใน ZIP บน GitHub Pages. ไม่จำเป็นต้อง npm install. Local test: python3 -m http.server 8080 แล้วเปิด localhost:8080.
+5. Login เจ > นำเข้า Backup จากเครื่องหวาน > ตรวจจำนวนและยอด > Confirm. หวาน login แล้วเห็นกระเป๋าเดียวกัน. ไม่เขียนทับ IndexedDB v1.2.0. การ import ทำ atomic transaction ครั้งเดียวและปฏิเสธหากกระเป๋ามีอยู่แล้ว. Owner เป็นผู้ import; attribution ของรายการเดิมกำหนดเป็นหวานตามแหล่งข้อมูล ไม่ใช่ audit ย้อนหลังที่ตรวจสอบได้.
+6. เปิดออนไลน์อย่างน้อยสองครั้งหลังติดตั้ง Service Worker เพื่อ cache Firebase SDK (CDN); ตรวจสอบ offline reload จริงก่อนใช้. ธีมและหิมะอยู่ในเครื่อง ไม่ sync. ไอคอน home screen ยังขึ้นกับ OS.
 
-## Upgrade
-Keep origin, database name `jay-chuay-thai-v1`, and install URL stable. Increment SW CACHE on every release; close all app tabs/PWA and reopen to activate waiting worker. Increment IndexedDB schema version only for migrations; never delete database. Backup JSON before upgrade. Browser/site data clearing, OS storage eviction or different browser/device can lose or isolate data. Restore replaces all data after validation, not merge. Theme forces light color scheme, although external accessibility/inversion or browser forced-dark overrides are outside app control.
+## Data model
+wallets/shared-wallet: defaultQuota/defaultRate/schemaVersion. months/{YYYY-MM}: quota/rate/used/entries map/lastId/revision. entries key = UUID เดิม, amount = integer satang. One transaction modifies one month document via runTransaction; rules validate single changed map key, delta, cap, rate, revision, ownership. Owner can change defaults and month config; owner-only bootstrap migration trusts validated source file (rules cannot iterate all entries to verify sums). No document deletion / reset via client. This is a small-wallet design, not a general ledger or scalable architecture. Each month has an application size limit (180000 JSON characters) below Firestore 1 MiB document cap; server limits still apply. Historical month data migrated intact. Editing dates across months is disabled for this release; delete/recreate manually only after checking quota. Deletion and config require online. Offline add/edit becomes local IndexedDB draft scoped by UID and excluded from confirmed totals; user explicitly confirms after online; if stale share/revision, review again. Drafts are not synced across devices. Firestore persistent cache attempted; fallback to default cache if initialization throws. Browser eviction can remove cached data. No automatic sync of offline financial writes. Logout hides cloud data; local persistent cache and drafts may remain on device (trusted devices only). No public signup UI; UID allowlist protects database even if external account creation occurs.
 
-## Test checklist
-- Fresh month: 1000 baht. Add 500: subsidy 300, user 200, left 700. Add 1200: subsidy capped 700, user 500, left 0.
-- Edit/delete and verify totals; existing other transactions unchanged. History month switch. Change each theme and reload. Backup, reset, restore; malformed JSON rejected. Test offline after SW activation, on real iOS and Android. Test upgrade with existing data.
+## Backup
+Cloud export emits v1-compatible JSON for recovery / audit; excludes UID/revision and drafts. Restore after initial migration is intentionally disabled pending safe owner-only recovery workflow; original v1 backup is retained. Cloud export requires fresh snapshot. Legacy export works from login screen. Do not downgrade and enter new records in v1 after migration: they will not sync. Keep backup and original v1 release.
 
-
-Known update note: if an installed PWA or browser tab still shows old branding, fully close the app, reopen once online, or reinstall the PWA after backup; old service-worker caches from previous versions may delay visible updates until the new worker activates.
-
-## Personalization v1.1.1
-Three theme-specific icons and manifests. All manifests resolve to the same app ID, start URL and scope. Theme selection persists per device. Favicon, apple-touch-icon and manifest references update immediately; installed launcher icons are controlled by the browser/OS and may not update without reinstalling. Back up before removing an installed app; do not clear site data. No cloud sync in this release.
-
-### v1.1.1 Mobile UI hotfix
-Explicit 16px editor input text, no automatic text field focus, constrained date input width, and visual viewport-aware bottom sheet. Pinch zoom remains enabled for accessibility.
-
-## v1.2.0 Christmas & UX
-Four themes, Christmas icon and manifest, optional CSS snow (disabled for reduced motion, hidden tabs, and dialogs), refreshed wallet, navigation, and theme selector. Existing database and money logic unchanged. Backup accepts all four themes; older versions cannot restore backups containing Christmas until updated. Snow preference is device-local. No Firebase.
+## UAT
+- Publish rules, test unauthenticated and unrelated UID denied; both UIDs read/write entries; member config denied; invalid delta/over-quota denied; test both users concurrently near quota; verify owner migration and repeat import denied.
+- Validate real backup counts, month quotas and total/subsidy/user sums with v1; compare two sessions; create/edit/delete, stale revision, offline draft/reopen and confirm; sign out/sign in; four themes; PWA/offline reload on iOS and Android.
+- JS syntax only validated locally; Firebase SDK network, rules compiler/emulator, browser, migration and device UAT not executed here. Treat as UAT candidate not production verified.
