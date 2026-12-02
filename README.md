@@ -1,6 +1,6 @@
-# v2.2.1 — Payment Tracking
+# v2.2.2 — Payment Tracking Hotfix
 
-**Deployment order:** Export backup from the live app. Publish the included `firestore.rules` in Firebase Console first, then deploy the new frontend to GitHub Pages. Close/reopen both PWAs online and verify v2.2.1 in Settings. Do not reimport or reset the existing wallet. Both clients must upgrade: old clients cannot edit records with payment fields under the new rules. No new collections or migration.
+**Deployment order:** Export backup from the live app. Publish the included `firestore.rules` in Firebase Console first, then deploy the new frontend to GitHub Pages. Close/reopen both PWAs online and verify v2.2.2 in Settings. Do not reimport or reset the existing wallet. Both clients must upgrade: old clients cannot edit records with payment fields under the new rules. No new collections or migration.
 
 - Existing records without payment fields remain unknown; explicitly classify from history. New records default unpaid. Paid date defaults to local today; edit using the date button. Direct history toggles require online access; editor saves offline drafts for explicit confirmation online.
 - Summary separates paid, unpaid and unknown subsidy amounts for the selected transaction month. Payment does not change quota. One full payment per record only. Backups retain optional payment fields; old backups remain valid.
@@ -33,3 +33,10 @@ Cloud export emits v1-compatible JSON for recovery / audit; excludes UID/revisio
 
 ## v2.2.1 — Startup hotfix
 Splash uses current theme, minimum 3 seconds on cold launch, waits for initial auth and (for signed-in accounts) first wallet/month snapshots including cache. After 15 seconds offers retry without assuming logout. No extra Firestore requests or rules changes beyond v2.2.0. Test signed-in cold launch, signed-out, offline cached launch, slow connection and retry.
+
+## v2.2.2 — Payment checkbox / permission troubleshooting
+- Explicitly override the full-width editor input rule for payment checkboxes; keep text wrapping and safe spacing.
+- Show a Thai diagnostic for Firestore permission-denied. Cloud writes still use the existing atomic transaction; no permissions are broadened.
+- The included firestore.rules is identical to v2.2.1 and already allows validated isPaid/paidDate fields. Publish it in the correct Firebase project if the old rules are still active. If already published and the error persists, investigate the actual deployed rules, authenticated UID and affected document rather than opening access.
+- A failed editor save retains its draft. Reopen it after fixing permissions; a failed direct history checkbox update is not confirmed and must be retried.
+- Test both accounts, a legacy record, a new record and a paid record, including on a narrow mobile screen. Rules are not emulator-tested in this build.
