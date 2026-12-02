@@ -1,3 +1,11 @@
+# v2.2.1 — Payment Tracking
+
+**Deployment order:** Export backup from the live app. Publish the included `firestore.rules` in Firebase Console first, then deploy the new frontend to GitHub Pages. Close/reopen both PWAs online and verify v2.2.1 in Settings. Do not reimport or reset the existing wallet. Both clients must upgrade: old clients cannot edit records with payment fields under the new rules. No new collections or migration.
+
+- Existing records without payment fields remain unknown; explicitly classify from history. New records default unpaid. Paid date defaults to local today; edit using the date button. Direct history toggles require online access; editor saves offline drafts for explicit confirmation online.
+- Summary separates paid, unpaid and unknown subsidy amounts for the selected transaction month. Payment does not change quota. One full payment per record only. Backups retain optional payment fields; old backups remain valid.
+- UAT: check old records, create paid/unpaid, mark/unmark, edit date, filter status and author, compare two devices, edit paid amount (confirmation), test offline draft and backup. Verify unchanged quota for status-only changes. Rules have not been deployed/tested against Firebase here.
+
 # v2.1.0 — History & Minimal Christmas
 
 Upgrade: back up cloud data, replace files in existing repository, commit/push. Do not republish rules (included copy is the v2.0.0 hotfix). No cloud schema changes. History search/filter is local. Decorations and sparkle settings are per-device.
@@ -22,3 +30,6 @@ Cloud export emits v1-compatible JSON for recovery / audit; excludes UID/revisio
 - Publish rules, test unauthenticated and unrelated UID denied; both UIDs read/write entries; member config denied; invalid delta/over-quota denied; test both users concurrently near quota; verify owner migration and repeat import denied.
 - Validate real backup counts, month quotas and total/subsidy/user sums with v1; compare two sessions; create/edit/delete, stale revision, offline draft/reopen and confirm; sign out/sign in; four themes; PWA/offline reload on iOS and Android.
 - JS syntax only validated locally; Firebase SDK network, rules compiler/emulator, browser, migration and device UAT not executed here. Treat as UAT candidate not production verified.
+
+## v2.2.1 — Startup hotfix
+Splash uses current theme, minimum 3 seconds on cold launch, waits for initial auth and (for signed-in accounts) first wallet/month snapshots including cache. After 15 seconds offers retry without assuming logout. No extra Firestore requests or rules changes beyond v2.2.0. Test signed-in cold launch, signed-out, offline cached launch, slow connection and retry.
